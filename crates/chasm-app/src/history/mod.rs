@@ -1749,9 +1749,9 @@ impl HistoryBrowser {
                             .when(!self.searched, |d| {
                                 d.child(
                                     div()
-                                        .ty(style::ty::CAPTION)
                                         .text_color(style::faint())
-                                        .child("Group by"),
+                                        .child("Group by")
+                                        .beside(style::ty::CAPTION, style::ty::LABEL),
                                 )
                             })
                             .child(

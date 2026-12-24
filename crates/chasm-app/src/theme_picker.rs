@@ -341,9 +341,9 @@ impl ThemePicker {
                             .child(kinds.label())
                             .child(
                                 div()
-                                    .ty(style::ty::CAPTION)
                                     .text_color(style::faint())
-                                    .child(SharedString::from(count.to_string())),
+                                    .child(SharedString::from(count.to_string()))
+                                    .beside(style::ty::CAPTION, style::ty::LABEL),
                             )
                     }),
             )
@@ -574,11 +574,11 @@ fn edit_sample(rows: Vec<AnyElement>) -> gpui::Div {
                     div()
                         .flex_1()
                         .min_w_0()
-                        .ty(style::ty::CAPTION.mono())
                         .text_color(style::muted())
-                        .child("src/"),
+                        .child("src/")
+                        .beside(style::ty::CAPTION.mono(), style::ty::CODE),
                 )
-                .child(ui::change_counts((2, 1), style::space::S6)),
+                .child(ui::change_counts((2, 1), style::space::S6, style::ty::CODE)),
         )
         .child(crate::chat::diff::well(rows))
 }

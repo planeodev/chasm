@@ -88,7 +88,7 @@ fn small(text: impl Into<SharedString>, cx: &App) -> Div {
 }
 
 fn stat(stat: &DiffStat) -> Div {
-    counts((stat.added, stat.deleted)).flex_none()
+    counts((stat.added, stat.deleted), style::ty::UI).flex_none()
 }
 
 impl Rail {

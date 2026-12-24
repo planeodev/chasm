@@ -266,11 +266,11 @@ impl ChangesView {
                             .reduce(|(a, d), (a2, d2)| (a + a2, d + d2));
                         d.child(
                             div()
-                                .ty(style::ty::CAPTION)
                                 .text_color(style::faint())
-                                .child(plural(under.len(), "file", "files")),
+                                .child(plural(under.len(), "file", "files"))
+                                .beside(style::ty::CAPTION, style::ty::LABEL),
                         )
-                        .children(lines.map(counts))
+                        .children(lines.map(|lines| counts(lines, style::ty::LABEL)))
                     })
                     .children(crate::dev_control::maybe_target(|| {
                         format!("tree-dir-{path}")
@@ -310,9 +310,9 @@ impl ChangesView {
                     .child(
                         div()
                             .w(style::r(10.))
-                            .ty(style::ty::CAPTION)
                             .text_color(color)
-                            .child(letter),
+                            .child(letter)
+                            .beside(style::ty::CAPTION, style::ty::LABEL),
                     )
                     .child(
                         div()
@@ -352,30 +352,30 @@ impl ChangesView {
                     .when(commented > 0, |d| {
                         d.child(
                             div()
-                                .ty(style::ty::CAPTION)
                                 .text_color(style::accent())
-                                .child(format!("● {commented}")),
+                                .child(format!("● {commented}"))
+                                .beside(style::ty::CAPTION, style::ty::LABEL),
                         )
                     })
                     .when(whitespace_only, |d| {
                         d.child(
                             div()
-                                .ty(style::ty::CAPTION)
                                 .text_color(style::faint())
-                                .child("whitespace only"),
+                                .child("whitespace only")
+                                .beside(style::ty::CAPTION, style::ty::LABEL),
                         )
                     })
                     .when(conflict, |d| {
                         d.child(
                             div()
                                 .flex_none()
-                                .ty(style::ty::CAPTION)
                                 .text_color(style::fail())
-                                .child("conflict"),
+                                .child("conflict")
+                                .beside(style::ty::CAPTION, style::ty::LABEL),
                         )
                     })
                     .when(!whitespace_only && !conflict, |d| {
-                        d.children(file.lines.map(counts))
+                        d.children(file.lines.map(|lines| counts(lines, style::ty::LABEL)))
                     })
                     .when(on && self.keys_in_files(), |d| {
                         d.child(timeline::key_ring())

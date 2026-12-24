@@ -1600,7 +1600,7 @@ fn archived_button(rows: &model::Archived, on_event: &OnEvent) -> Stateful<Div> 
                 .group_hover("archived", |s| s.text_color(style::text())),
         )
         .child("Archived")
-        .children(stop.map(|(label, color)| time_label(label.to_owned(), color)))
+        .children(stop.map(|(label, color)| time_label(label.to_owned(), color, style::ty::LABEL)))
 }
 
 /// The button in a session's hover strip that opens its menu, which
@@ -2223,7 +2223,6 @@ fn op_tag(op: &WorktreeOp, worktree: &WorktreeRef, cx: &Ctx) -> Stateful<Div> {
         .debug_selector(move || id.clone())
         .relative()
         .flex_none()
-        .ty(style::ty::CAPTION)
         .whitespace_nowrap()
         .text_color(color)
         .when(
@@ -2233,7 +2232,12 @@ fn op_tag(op: &WorktreeOp, worktree: &WorktreeRef, cx: &Ctx) -> Stateful<Div> {
             },
             |d| d.font_weight(FontWeight::MEDIUM),
         )
-        .child(SharedString::from(text))
+        // Beside the worktree's branch.
+        .child(
+            div()
+                .child(SharedString::from(text))
+                .beside(style::ty::CAPTION, style::ty::CAPTION.mono()),
+        )
         .children((op.merge.as_ref()).and_then(|m| crate::dev_control::maybe_target(|| m.target())))
         // The line's hover card says more of a merge.
         .when(op.merge.is_none(), |d| {

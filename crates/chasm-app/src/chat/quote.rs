@@ -391,9 +391,9 @@ impl QuoteUi {
             .child(
                 div()
                     .ml(style::space::S4)
-                    .ty(style::ty::CAPTION.mono())
                     .text_color(style::faint())
-                    .child(">"),
+                    .child(">")
+                    .beside(style::ty::CAPTION.mono(), style::ty::LABEL),
             );
         anchored_menu(button).position(at)
     }

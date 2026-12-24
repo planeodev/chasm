@@ -335,6 +335,13 @@ pub fn room(window: &Window) -> gpui::Pixels {
     window.viewport_size().height - WINDOW_MARGIN * 2.
 }
 
+/// An item's label, on lines tight enough for an item and its subtitle to
+/// fit a tall row.
+const ITEM: ty::Type = ty::Type {
+    line: r(16.),
+    ..ty::LABEL
+};
+
 /// The height each row is drawn at, which places a popup's checked row.
 /// A described menu draws a subtitle on its item's line.
 fn row_height<A>(item: &MenuItem<A>, described: bool) -> f32 {
@@ -755,8 +762,7 @@ pub fn panel() -> gpui::Div {
         .p(r(INSET - 1.))
         .rounded(radius::R8)
         .ty(ty::LABEL)
-        // Tight enough for an item and its subtitle to fit a tall row.
-        .line_height(r(16.))
+        .line_height(ITEM.line)
         .bg(color::panel2())
         .border_1()
         .border_color(color::edge())
@@ -1303,16 +1309,16 @@ impl<A: Clone + 'static> RenderOnce for MenuPanel<A> {
                                     .flex_1()
                                     .min_w_0()
                                     .truncate()
-                                    .ty(ty::CAPTION)
                                     .text_color(if lit { color::muted() } else { color::faint() })
-                                    .children(item.subtitle.clone()),
+                                    .children(item.subtitle.clone())
+                                    .beside(ty::CAPTION, ITEM),
                             )
                             .children(item.detail.clone().map(|detail| {
                                 div()
                                     .flex_none()
-                                    .ty(ty::CAPTION)
                                     .text_color(color::faint())
                                     .child(detail)
+                                    .beside(ty::CAPTION, ITEM)
                             }))
                             .child(
                                 div()
@@ -1386,7 +1392,7 @@ impl<A: Clone + 'static> RenderOnce for MenuPanel<A> {
                                     })),
                             )
                             .children(item.detail.clone().map(|detail| {
-                                div()
+                                let detail = div()
                                     .map(|detail| match fixed {
                                         // Keeps its own width, at the end.
                                         true => detail.flex_none().ml_auto(),
@@ -1394,12 +1400,17 @@ impl<A: Clone + 'static> RenderOnce for MenuPanel<A> {
                                     })
                                     .text_right()
                                     .pl(r(14.))
-                                    .ty(ty::CAPTION)
                                     .text_color(color::faint())
                                     .child(match is_emoji(&detail) {
                                         true => Emoji::new(detail, ty::CAPTION).into_any_element(),
                                         false => detail.into_any_element(),
-                                    })
+                                    });
+                                // Between an item's two lines, or level
+                                // with its one.
+                                match item.subtitle.is_some() {
+                                    true => detail.ty(ty::CAPTION).into_any_element(),
+                                    false => detail.beside(ty::CAPTION, ITEM).into_any_element(),
+                                }
                             }))
                             .when(item.leads == Some(Leads::In), |row| {
                                 row.child(

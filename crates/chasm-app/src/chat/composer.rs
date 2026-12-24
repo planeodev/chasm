@@ -2381,7 +2381,8 @@ impl ChatView {
         // GPUI rounds measured editor heights up to a device pixel, but
         // fixed heights to the nearest one. Match the editor so switching
         // panes keeps the bottom of the transcript in place.
-        let style = chasm_ui::theme::zoom_editor(editor_style(), chasm_ui::theme::zoom(cx));
+        let style =
+            chasm_ui::theme::zoom_editor(editor_style(), chasm_ui::theme::zoom(cx)).snapped(window);
         let height = style.line_height * MIN_ROWS as f32 + style.padding_top + style.padding_bottom;
         let scale = window.scale_factor();
         let body = div().h((height * scale).ceil() / scale).overflow_hidden();
@@ -2392,8 +2393,8 @@ impl ChatView {
                 .text_color(style::text())
                 .child(draft)
         } else {
-            // A text child snaps padding and line height separately. Keep both
-            // fractional until glyph paint, just as the editor does.
+            // A text child's box snaps to device pixels apart from the
+            // padding, which the editor keeps fractional until glyph paint.
             let label = self.placeholder(follow_up, cx);
             #[cfg(test)]
             let preview_line = self.preview_line.clone();

@@ -109,16 +109,17 @@ pub(crate) fn missing(hit: &HistoryHit, ran: Option<&Ran>) -> Option<String> {
 pub(crate) fn age_column(hit: &HistoryHit, ago: String) -> Div {
     div()
         .flex_none()
-        .pt(style::r(2.))
         .flex()
         .flex_col()
         .items_end()
-        // The count sits on the row's second line, under a title line
-        // taller than the age's.
-        .gap(style::r(4.))
+        .gap(style::r(2.))
         .ty(style::ty::CAPTION)
         .text_color(style::faint())
-        .child(SharedString::from(ago))
+        .child(
+            div()
+                .child(SharedString::from(ago))
+                .beside(style::ty::CAPTION, style::ty::UI),
+        )
         .children(prompt_count(hit))
 }
 

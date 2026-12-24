@@ -182,7 +182,7 @@ pub(super) fn tooltip(group: &WorktreeGroup) -> Option<String> {
     }
 }
 
-pub(super) fn numbers(d: &DiffStat, dim: bool) -> Div {
+pub(super) fn numbers(d: &DiffStat, dim: bool, base: style::ty::Type) -> Div {
     let tint = |c| if dim { style::alpha(c, 0.55) } else { c };
     let row = div().flex_none().flex().gap(style::r(GAP));
     if d.added == 0 && d.deleted == 0 {
@@ -191,29 +191,34 @@ pub(super) fn numbers(d: &DiffStat, dim: bool) -> Div {
             div()
                 .flex_none()
                 .text_color(tint(style::muted()))
-                .child(SharedString::from(text)),
+                .child(SharedString::from(text))
+                .beside(style::ty::CAPTION.mono(), base),
         )
     } else {
         row.child(
             div()
                 .flex_none()
                 .text_color(tint(style::run()))
-                .child(SharedString::from(format!("+{}", d.added))),
+                .child(SharedString::from(format!("+{}", d.added)))
+                .beside(style::ty::CAPTION.mono(), base),
         )
         .child(
             div()
                 .flex_none()
                 .text_color(tint(style::fail()))
-                .child(SharedString::from(format!("−{}", d.deleted))),
+                .child(SharedString::from(format!("−{}", d.deleted)))
+                .beside(style::ty::CAPTION.mono(), base),
         )
     }
 }
 
 /// The stats of `group`'s line, if any fit in `room`, each part passed
-/// through `wrap` with its id and the scope it counts.
+/// through `wrap` with its id and the scope it counts, on the baseline of
+/// the text of role `base` beside them.
 fn build(
     group: &WorktreeGroup,
     room: Room,
+    base: style::ty::Type,
     wrap: impl Fn(String, ChangeScope, Div) -> AnyElement,
 ) -> Option<Stateful<Div>> {
     let plan = plan(group, room)?;
@@ -222,8 +227,7 @@ fn build(
         .flex_none()
         .flex()
         .items_center()
-        .gap(style::r(GAP))
-        .ty(style::ty::CAPTION.mono());
+        .gap(style::r(GAP));
     if let Some(u) = &plan.uncommitted {
         let part = if plan.fit == Fit::Mark {
             div()
@@ -232,7 +236,7 @@ fn build(
                 .items_center()
                 .child(icon(Icon::Dot, style::icon::I9).text_color(style::wait()))
         } else {
-            numbers(u, false)
+            numbers(u, false, base)
         };
         row = row.child(wrap(
             format!("uncommitted-{}", group.path),
@@ -244,7 +248,7 @@ fn build(
         row = row.child(wrap(
             format!("branch-{}", group.path),
             ChangeScope::Branch {},
-            numbers(&c, true),
+            numbers(&c, true, base),
         ));
     }
     Some(row)
@@ -284,13 +288,20 @@ pub(super) fn view(
 ) -> Option<Stateful<Div>> {
     let on_event = cx.on_event.clone();
     let worktree = worktree.clone();
-    linked(group, room, "", Some(carded), move |scope, window, cx| {
-        on_event(
-            SidebarEvent::OpenChanges(worktree.clone(), scope),
-            window,
-            cx,
-        )
-    })
+    linked(
+        group,
+        room,
+        style::ty::CAPTION.mono(),
+        "",
+        Some(carded),
+        move |scope, window, cx| {
+            on_event(
+                SidebarEvent::OpenChanges(worktree.clone(), scope),
+                window,
+                cx,
+            )
+        },
+    )
 }
 
 /// The stats of `group` with room for all of them, as a pane's header
@@ -300,19 +311,20 @@ pub(crate) fn header(
     group: &WorktreeGroup,
     open: impl Fn(ChangeScope, &mut Window, &mut App) + Clone + 'static,
 ) -> Option<Stateful<Div>> {
-    linked(group, Room::ALL, "header-", None, open)
+    linked(group, Room::ALL, style::ty::LABEL, "header-", None, open)
 }
 
 /// [`build`]'s stats, clickable, their ids led by `prefix`.
 fn linked(
     group: &WorktreeGroup,
     room: Room,
+    base: style::ty::Type,
     prefix: &str,
     carded: Option<Carded>,
     open: impl Fn(ChangeScope, &mut Window, &mut App) + Clone + 'static,
 ) -> Option<Stateful<Div>> {
     let tip = SharedString::from(tooltip(group)?);
-    let row = build(group, room, |id, scope, body| {
+    let row = build(group, room, base, |id, scope, body| {
         let open = open.clone();
         let id = format!("{prefix}{id}");
         body.id(SharedString::from(id.clone()))
@@ -342,9 +354,9 @@ fn linked(
 }
 
 /// All of the same stats with no click or tooltip, for a card that only
-/// describes the worktree.
-pub(crate) fn describe(group: &WorktreeGroup) -> Option<Stateful<Div>> {
-    build(group, Room::ALL, |_, _, body| body.into_any_element())
+/// describes the worktree, beside its name of role `base`.
+pub(crate) fn describe(group: &WorktreeGroup, base: style::ty::Type) -> Option<Stateful<Div>> {
+    build(group, Room::ALL, base, |_, _, body| body.into_any_element())
 }
 
 #[cfg(test)]

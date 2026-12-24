@@ -335,9 +335,9 @@ impl ChatView {
                                 d.style().flex_shrink = Some(1000.);
                                 d
                             })
-                            .ty(style::ty::CAPTION)
                             .text_color(style::faint())
-                            .child(format!("· {kind}")),
+                            .child(format!("· {kind}"))
+                            .beside(style::ty::CAPTION, style::ty::CODE),
                     )
                 })
                 .into_any_element()

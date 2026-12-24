@@ -343,9 +343,9 @@ impl ChatView {
             .children(spent(goal).map(|spent| {
                 div()
                     .flex_none()
-                    .ty(style::ty::CAPTION)
                     .text_color(style::faint())
                     .child(spent)
+                    .beside(style::ty::CAPTION, style::ty::LABEL)
             }));
         Some(
             div()

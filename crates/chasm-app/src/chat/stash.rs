@@ -83,9 +83,9 @@ impl ChatView {
             .child("Stash")
             .child(
                 div()
-                    .ty(style::ty::CAPTION.mono())
                     .text_color(style::faint())
-                    .child(SharedString::from(stash.len().to_string())),
+                    .child(SharedString::from(stash.len().to_string()))
+                    .beside(style::ty::CAPTION.mono(), style::ty::CAPTION),
             )
             .on_hover(cx.listener(|this, hovered: &bool, _, _| {
                 this.stash_tab_hovered = *hovered;

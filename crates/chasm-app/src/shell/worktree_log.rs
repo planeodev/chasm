@@ -538,7 +538,6 @@ fn commit_row(line: Line, role: Option<&'static str>) -> Div {
         div()
             .flex_none()
             .whitespace_nowrap()
-            .ty(style::ty::CAPTION)
             .text_color(style::faint())
             .child(text)
     };
@@ -548,8 +547,8 @@ fn commit_row(line: Line, role: Option<&'static str>) -> Div {
         .flex()
         .items_center()
         .gap(style::r(12.))
-        .children(role.map(|role| faint(role.into())))
-        .child(faint(line.sha.into()).ty(style::ty::CAPTION.mono()))
+        .children(role.map(|role| faint(role.into()).beside(style::ty::CAPTION, style::ty::UI)))
+        .child(faint(line.sha.into()).beside(style::ty::CAPTION.mono(), style::ty::UI))
         .child(
             div()
                 .flex_1()
@@ -561,7 +560,14 @@ fn commit_row(line: Line, role: Option<&'static str>) -> Div {
                 .text_color(style::text2())
                 .child(SharedString::from(line.subject)),
         )
-        .child(faint(line.age.into()).w(style::r(32.)).flex().justify_end())
+        .child(
+            div()
+                .flex_none()
+                .w(style::r(32.))
+                .flex()
+                .justify_end()
+                .child(faint(line.age.into()).beside(style::ty::CAPTION, style::ty::UI)),
+        )
 }
 
 #[cfg(test)]

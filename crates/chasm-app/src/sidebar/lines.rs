@@ -55,28 +55,37 @@ pub(super) fn l1() -> Div {
         .h(style::r(20.))
 }
 
-pub(super) fn shortcut(n: Option<usize>, selected: bool) -> Div {
+/// A line's number, on the baseline of its title of role `base`.
+pub(super) fn shortcut(n: Option<usize>, selected: bool, base: style::ty::Type) -> Div {
     div()
         .flex_none()
         .w(style::r(10.))
         .flex()
         .justify_end()
-        .ty(style::ty::CAPTION.mono())
         .text_color(if selected {
             style::text2()
         } else {
             style::muted()
         })
-        .children(n.map(|n| SharedString::from(n.to_string())))
+        .children(n.map(|n| {
+            div()
+                .child(SharedString::from(n.to_string()))
+                .beside(style::ty::CAPTION.mono(), base)
+        }))
 }
 
-pub(super) fn time_label(text: String, color: Rgba) -> Div {
+/// A time or a word in a time's place, on the baseline of the text of role
+/// `base` it stands beside.
+pub(super) fn time_label(text: String, color: Rgba, base: style::ty::Type) -> Div {
     div()
         .flex_none()
-        .ty(style::ty::CAPTION)
         .whitespace_nowrap()
         .text_color(color)
-        .child(SharedString::from(text))
+        .child(
+            div()
+                .child(SharedString::from(text))
+                .beside(style::ty::CAPTION, base),
+        )
 }
 
 /// A time right-aligned in a minimum width, so a ticking clock moves
@@ -87,7 +96,7 @@ fn slotted(label: Div) -> Div {
 
 /// An agent line's time slot.
 pub(super) fn time_slot(id: SharedString, slot: clock::Slot) -> Stateful<Div> {
-    let label = slotted(time_label(slot.text, slot.color)).id(id);
+    let label = slotted(time_label(slot.text, slot.color, style::ty::UI)).id(id);
     match slot.tip {
         Some(tip) => {
             let tip = SharedString::from(tip);
@@ -219,7 +228,12 @@ pub(super) fn agent_line(
     let covered = |d: Div| covered(d, a, &group_name, cx);
     let time = row.and_then(|r| clock::slot(r, cx.now_ms)).map(|slot| {
         let label = time_slot(SharedString::from(format!("time-{}", a.id)), slot);
-        covered(or_archiving(div().flex_none().child(label), a, cx))
+        covered(or_archiving(
+            div().flex_none().child(label),
+            a,
+            style::ty::UI,
+            cx,
+        ))
     });
     let draft = row.is_some_and(|r| r.draft).then(|| {
         marker(
@@ -230,7 +244,7 @@ pub(super) fn agent_line(
     });
     let stop = row.and_then(|r| r.stop.as_ref()).map(|s| {
         let (label, color) = menu::stop_tag(s);
-        let tag = covered(time_label(label.to_owned(), color)).id("stop");
+        let tag = covered(time_label(label.to_owned(), color, style::ty::UI)).id("stop");
         match &s.state {
             chasm_protocol::StopState::Failed { detail } => {
                 let tip = SharedString::from(detail.clone());
@@ -257,10 +271,10 @@ pub(super) fn agent_line(
                 .id(SharedString::from(format!("elsewhere-{}", a.id)))
                 .flex_none()
                 .whitespace_nowrap()
-                .ty(style::ty::CAPTION)
                 .text_color(style::faint())
                 .tooltip_beside(move |_, cx| crate::tooltip::text(tip.clone(), cx))
                 .child(SharedString::from(format!("· {label} project")))
+                .beside(style::ty::CAPTION, style::ty::UI)
         });
     // The stop tag and time, which the hover strip covers: as wide as the
     // strip, so the markers before it stay in view under the pointer.
@@ -297,6 +311,7 @@ pub(super) fn agent_line(
             ports_badge(
                 &format!("ag-{}", a.id),
                 &cx.props.ports.agent(a.id, &a.beside),
+                style::ty::UI,
                 cx,
             )
         })
@@ -311,7 +326,7 @@ pub(super) fn agent_line(
         .child(Hover::probe(group_name.clone()))
         .children(crate::status_fade::tint_layer(a.id))
         .child(
-            l1().child(shortcut(n, selected))
+            l1().child(shortcut(n, selected, style::ty::UI))
                 .child(tic(crate::status_fade::status_glyph(
                     a.id,
                     "sidebar",
@@ -387,12 +402,12 @@ pub(super) fn session_actions(
 
 /// `end`, what a session's row says at its end, and "archiving" in its
 /// place while an archive of it is slow to be answered.
-pub(super) fn or_archiving(end: Div, a: &AgentLine, cx: &Ctx) -> Div {
+pub(super) fn or_archiving(end: Div, a: &AgentLine, base: style::ty::Type, cx: &Ctx) -> Div {
     if !(cx.props.menu_ctx)(a.id).archiving {
         return end;
     }
     let id = SharedString::from(format!("archiving-{}", a.id));
-    let label = time_label("archiving".into(), style::faint())
+    let label = time_label("archiving".into(), style::faint(), base)
         .debug_selector(|| format!("archiving-{}", a.id));
     div().flex_none().child(once_slow(id, end, label))
 }
@@ -432,13 +447,22 @@ pub(super) fn subagent_rows(row: &AgentRow, guide: f32, cx: &Ctx) -> Option<Div>
             true => (
                 Icon::StatusApproval,
                 style::wait(),
-                Some(time_label("approve".into(), style::wait())),
+                Some(time_label(
+                    "approve".into(),
+                    style::wait(),
+                    style::ty::CAPTION,
+                )),
             ),
             false => (
                 Icon::StatusRunning,
                 style::working(),
-                (s.started_ms)
-                    .map(|ms| time_label(clock::run_time(cx.now_ms - ms), style::faint())),
+                (s.started_ms).map(|ms| {
+                    time_label(
+                        clock::run_time(cx.now_ms - ms),
+                        style::faint(),
+                        style::ty::CAPTION,
+                    )
+                }),
             ),
         };
         let end = end.map(slotted);
@@ -639,7 +663,7 @@ pub(super) fn terminal_line(
     let chip = chip.map(|c| runaway(format!("heat-{id}"), c, false, cx));
     let ports = chip
         .is_none()
-        .then(|| ports_badge(&id, ports, cx))
+        .then(|| ports_badge(&id, ports, style::ty::CAPTION.mono(), cx))
         .flatten();
     // What the close button covers: as wide as it, so the chip before it
     // stays in view under the pointer.
@@ -651,13 +675,21 @@ pub(super) fn terminal_line(
         .gap(style::r(8.))
         .when(reserves, |d| d.min_w(style::r(21. + 2.)))
         .children(flag.map(|f| covered(div().flex_none().child(f))))
-        .children(tag.map(|(tag, color)| covered(time_label(tag, color))))
-        .children((panes > 1).then(|| time_label(format!("{panes} panes"), style::faint())));
+        .children(
+            tag.map(|(tag, color)| covered(time_label(tag, color, style::ty::CAPTION.mono()))),
+        )
+        .children((panes > 1).then(|| {
+            time_label(
+                format!("{panes} panes"),
+                style::faint(),
+                style::ty::CAPTION.mono(),
+            )
+        }));
     line_frame(id, selected)
         .group(group_name.clone())
         .child(Hover::probe(group_name.clone()))
         .child(
-            l1().child(shortcut(n, selected))
+            l1().child(shortcut(n, selected, style::ty::CAPTION.mono()))
                 .child(tic(icon(Icon::Terminal, style::icon::I13).text_color(
                     if live { style::muted() } else { style::faint() },
                 )))
@@ -684,6 +716,7 @@ pub(super) fn terminal_line(
 pub(super) fn ports_badge(
     id: &str,
     ports: &[crate::resources::LinePort],
+    base: style::ty::Type,
     cx: &Ctx,
 ) -> Option<Stateful<Div>> {
     let first = ports.first()?.clone();
@@ -725,7 +758,6 @@ pub(super) fn ports_badge(
         .flex()
         .items_center()
         .gap(style::r(3.))
-        .ty(style::ty::CAPTION.mono())
         .cursor_pointer()
         .tooltip_beside(move |_, cx| crate::tooltip::text(tip.clone(), cx))
         .on_click(move |event: &ClickEvent, window, cx| {
@@ -758,13 +790,15 @@ pub(super) fn ports_badge(
             div()
                 .text_color(color)
                 .hover(|s| s.underline())
-                .child(SharedString::from(format!(":{number}"))),
+                .child(SharedString::from(format!(":{number}")))
+                .beside(style::ty::CAPTION.mono(), base),
         )
         .when(ports.len() > 1, |d| {
             d.child(
                 div()
                     .text_color(style::faint())
-                    .child(SharedString::from(format!("+{}", ports.len() - 1))),
+                    .child(SharedString::from(format!("+{}", ports.len() - 1)))
+                    .beside(style::ty::CAPTION.mono(), base),
             )
         });
     Some(peek::quiets(badge, cx.props.peek))
@@ -782,7 +816,7 @@ pub(super) fn stray_line(stray: &crate::resources::StrayLine, cx: &Ctx) -> State
     let chip = (stray.chip.as_ref()).map(|c| runaway(format!("heat-{id}"), c, false, cx));
     let ports = chip
         .is_none()
-        .then(|| ports_badge(&id, &stray.ports, cx))
+        .then(|| ports_badge(&id, &stray.ports, style::ty::CAPTION.mono(), cx))
         .flatten();
     let (on_click, on_right) = (cx.on_event.clone(), cx.on_event.clone());
     let (click_target, right_target) = (target.clone(), target);
@@ -806,7 +840,7 @@ pub(super) fn stray_line(stray: &crate::resources::StrayLine, cx: &Ctx) -> State
             },
         )
         .child(
-            l1().child(shortcut(None, false))
+            l1().child(shortcut(None, false, style::ty::CAPTION.mono()))
                 .child(tic(
                     icon(Icon::TerminalDashed, style::icon::I13).text_color(style::faint())
                 ))
@@ -816,13 +850,20 @@ pub(super) fn stray_line(stray: &crate::resources::StrayLine, cx: &Ctx) -> State
                         .ty(style::ty::CAPTION.mono())
                         .text_color(style::faint()),
                 )
-                .children(
-                    (stray.more > 0)
-                        .then(|| time_label(format!("+{}", stray.more), style::faint())),
-                )
+                .children((stray.more > 0).then(|| {
+                    time_label(
+                        format!("+{}", stray.more),
+                        style::faint(),
+                        style::ty::CAPTION.mono(),
+                    )
+                }))
                 .children(chip)
                 .children(ports)
-                .child(time_label("outside Chasm".to_owned(), style::faint())),
+                .child(time_label(
+                    "outside Chasm".to_owned(),
+                    style::faint(),
+                    style::ty::CAPTION.mono(),
+                )),
         )
 }
 
@@ -872,12 +913,15 @@ pub(super) fn former_card(card: &focus::FormerCard, cx: &Ctx) -> Div {
                         .overflow_hidden()
                         .whitespace_nowrap()
                         .text_ellipsis()
-                        .ty(style::ty::CAPTION.mono())
                         .text_color(style::muted())
                         .when(!available, |d| d.line_through())
-                        .child(SharedString::from(label.to_owned())),
+                        .child(SharedString::from(label.to_owned()))
+                        .ty(style::ty::CAPTION.mono()),
                 )
-                .child(time_label(state.to_owned(), style::faint()).ml_auto())
+                .child(
+                    time_label(state.to_owned(), style::faint(), style::ty::CAPTION.mono())
+                        .ml_auto(),
+                )
                 .id(SharedString::from(format!(
                     "former-{}-{path}",
                     card.worktree.project.0

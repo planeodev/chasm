@@ -261,7 +261,7 @@ impl ChangesView {
             )
             .child(says)
             .when(self.wide() || !self.narrow(), |d| {
-                d.child(counts((added, deleted)))
+                d.child(counts((added, deleted), style::ty::LABEL))
             })
             .children(crate::dev_control::maybe_target(|| "changes-summary"));
         Some(summary.into_any_element())

@@ -164,9 +164,9 @@ pub(crate) fn line(key: &str, color: gpui::Rgba, what: String, detail: String) -
                 .flex_none()
                 .text_center()
                 .font_weight(FontWeight::SEMIBOLD)
-                .ty(style::ty::CAPTION.mono())
                 .text_color(color)
-                .child(SharedString::from(key.to_owned())),
+                .child(SharedString::from(key.to_owned()))
+                .beside(style::ty::CAPTION.mono(), style::ty::CAPTION),
         )
         .child(
             div()
@@ -175,9 +175,9 @@ pub(crate) fn line(key: &str, color: gpui::Rgba, what: String, detail: String) -
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .ty(style::ty::CAPTION.mono())
                 .text_color(style::text2())
-                .child(SharedString::from(what)),
+                .child(SharedString::from(what))
+                .beside(style::ty::CAPTION.mono(), style::ty::CAPTION),
         )
         .child(
             div()

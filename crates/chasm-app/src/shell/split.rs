@@ -1203,16 +1203,16 @@ impl Shell {
                     .min_w_0()
                     .overflow_hidden()
                     .text_ellipsis()
-                    .ty(style::ty::CAPTION.mono())
                     .text_color(style::faint())
-                    .child(SharedString::from(path)),
+                    .child(SharedString::from(path))
+                    .beside(style::ty::CAPTION.mono(), style::ty::CODE),
             )
             .children(tag.map(|(tag, color)| {
                 div()
                     .flex_none()
-                    .ty(style::ty::CAPTION)
                     .text_color(color)
                     .child(SharedString::from(tag))
+                    .beside(style::ty::CAPTION, style::ty::CODE)
             }))
             .children(start);
         let header = self.header(at.as_ref(), lead.into_any_element(), setup, Some(id), cx);
@@ -1468,7 +1468,7 @@ impl Shell {
             return self.side_chat_header(agent, at, cx);
         }
         let title = self.header_title(id, agent);
-        let pane_label = at.and_then(|a| a.chat_label(&title));
+        let pane_label = at.and_then(|a| a.chat_label(&title, style::ty::TITLE));
         let live = chat.and_then(|c| c.read(cx).subagent_status(cx));
         let status = sidebar::status_label(agent, self.loaded, live);
         let setup = self.setup_head(Selection::Agent(id), at, cx);
@@ -1934,7 +1934,7 @@ impl Shell {
                 style::ty::LABEL,
                 cx,
             ))
-            .children(at.and_then(|a| a.chat_label(&agent.title)))
+            .children(at.and_then(|a| a.chat_label(&agent.title, style::ty::LABEL)))
             .child(
                 div()
                     .min_w_0()
@@ -2264,7 +2264,7 @@ impl At<'_> {
         self.tab.window.root.pane_name(self.pane)
     }
 
-    fn chat_label(&self, title: &str) -> Option<Div> {
+    fn chat_label(&self, title: &str, base: style::ty::Type) -> Option<impl IntoElement + use<>> {
         let name = self.name().filter(|n| *n != title)?;
         Some(
             div()
@@ -2272,9 +2272,9 @@ impl At<'_> {
                 .max_w(relative(0.4))
                 .overflow_hidden()
                 .text_ellipsis()
-                .ty(style::ty::CODE)
                 .text_color(style::muted())
-                .child(name.to_owned()),
+                .child(name.to_owned())
+                .beside(style::ty::CODE, base),
         )
     }
 }

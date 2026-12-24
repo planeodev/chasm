@@ -575,9 +575,9 @@ impl Browser {
                             .flex_1()
                             .min_w_0()
                             .truncate()
-                            .ty(style::ty::CAPTION.mono())
                             .text_color(style::faint())
-                            .child(SharedString::from(command)),
+                            .child(SharedString::from(command))
+                            .beside(style::ty::CAPTION.mono(), style::ty::CODE),
                     )
                     .child(
                         icon(Icon::ChevronRight, style::icon::I12)

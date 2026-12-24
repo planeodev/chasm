@@ -477,14 +477,14 @@ impl ChatView {
             .children(
                 facts
                     .lines
-                    .map(|lines| ui::change_counts(lines, style::space::S6)),
+                    .map(|lines| ui::change_counts(lines, style::space::S6, style::ty::LABEL)),
             )
             .children(facts.took.clone().map(|took| {
                 div()
                     .flex_none()
-                    .ty(style::ty::CAPTION)
                     .text_color(style::faint())
                     .child(SharedString::from(took))
+                    .beside(style::ty::CAPTION, style::ty::LABEL)
             }));
         let body: Option<AnyElement> = if expanded {
             let total = row.text_total;

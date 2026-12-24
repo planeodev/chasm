@@ -701,9 +701,9 @@ pub fn card(pr: &PullRequest, now_ms: i64, cx: &App) -> Div {
         .child(
             div()
                 .flex_none()
-                .ty(style::ty::CAPTION.mono())
                 .text_color(style::muted())
-                .child(SharedString::from(format!("#{}", pr.number))),
+                .child(SharedString::from(format!("#{}", pr.number)))
+                .beside(style::ty::CAPTION.mono(), style::ty::CAPTION),
         )
         .child(div().flex_1())
         .children(updated.map(|u| {

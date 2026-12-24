@@ -2185,21 +2185,22 @@ fn status_color(status: char) -> gpui::Rgba {
     }
 }
 
-/// `+added −deleted`.
-fn counts((added, deleted): (u64, u64)) -> gpui::Div {
+/// `+added −deleted`, on the baseline of the text of role `base` beside it.
+fn counts((added, deleted): (u64, u64), base: style::ty::Type) -> gpui::Div {
     div()
         .flex()
         .gap(style::space::S4)
-        .ty(style::ty::CAPTION.mono())
         .child(
             div()
                 .text_color(style::diff_added())
-                .child(format!("+{added}")),
+                .child(format!("+{added}"))
+                .beside(style::ty::CAPTION.mono(), base),
         )
         .child(
             div()
                 .text_color(style::diff_removed())
-                .child(format!("−{deleted}")),
+                .child(format!("−{deleted}"))
+                .beside(style::ty::CAPTION.mono(), base),
         )
 }
 

@@ -65,13 +65,15 @@ pub fn count(label: Option<(impl Into<SharedString>, bool)>) -> Div {
         .whitespace_nowrap()
         .text_ellipsis()
         .text_right()
-        .ty(ty::CAPTION)
         .children(label.map(|(label, none)| {
             let label: SharedString = label.into();
             if none {
-                div().text_color(color::fail()).child(label)
+                div()
+                    .text_color(color::fail())
+                    .child(label)
+                    .beside(ty::CAPTION, ty::LABEL)
             } else {
-                div().ty(ty::CAPTION.mono()).child(label)
+                div().child(label).beside(ty::CAPTION.mono(), ty::LABEL)
             }
         }))
 }

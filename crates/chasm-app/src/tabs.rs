@@ -498,14 +498,14 @@ fn tab_element(
         .child(
             div()
                 .flex_none()
-                .ty(style::ty::CAPTION.mono())
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(if tab.active {
                     style::accent()
                 } else {
                     style::faint()
                 })
-                .child(SharedString::from(tab.number.to_string())),
+                .child(SharedString::from(tab.number.to_string()))
+                .beside(style::ty::CAPTION.mono(), style::ty::LABEL),
         )
         .child(mark)
         .child(name)

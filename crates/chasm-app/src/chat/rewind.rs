@@ -619,9 +619,9 @@ impl Rewind {
                     div()
                         .min_w_0()
                         .truncate()
-                        .ty(style::ty::CAPTION)
                         .text_color(style::faint())
-                        .child("The conversation as it is"),
+                        .child("The conversation as it is")
+                        .beside(style::ty::CAPTION, style::ty::LABEL),
                 ),
         };
         div()
@@ -700,11 +700,11 @@ impl Rewind {
                     .w(style::r(10.))
                     .flex()
                     .justify_end()
-                    .ty(style::ty::CAPTION.mono())
                     .text_color(style::faint())
                     .child(SharedString::new_static(
                         DIGITS.get(at).copied().unwrap_or(""),
-                    )),
+                    ))
+                    .beside(style::ty::CAPTION.mono(), style::ty::LABEL),
             )
             .child(
                 div()
@@ -721,9 +721,9 @@ impl Rewind {
                             div()
                                 .debug_selector(move || format!("rewind-more-{}", at + 1))
                                 .flex_none()
-                                .ty(style::ty::CAPTION)
                                 .text_color(style::faint())
-                                .child(SharedString::from(format!("+{more}"))),
+                                .child(SharedString::from(format!("+{more}")))
+                                .beside(style::ty::CAPTION, style::ty::LABEL),
                         )
                     })
                     .children(label.map(|l| l.min_w_0().truncate().ty(style::ty::LABEL))),
@@ -734,9 +734,9 @@ impl Rewind {
                         .flex_none()
                         .max_w(relative(0.42))
                         .truncate()
-                        .ty(style::ty::CAPTION)
                         .text_color(style::faint())
-                        .child(prompt.work.clone()),
+                        .child(prompt.work.clone())
+                        .beside(style::ty::CAPTION, style::ty::LABEL),
                 )
             })
             .child(
@@ -745,14 +745,14 @@ impl Rewind {
                     .min_w(style::r(44.))
                     .flex()
                     .justify_end()
-                    .ty(style::ty::CAPTION)
                     .text_color(style::faint())
                     .child(SharedString::from(
                         match crate::sidebar::ago(prompt.at_ms, now) {
                             ago if ago == "now" => ago,
                             ago => format!("{ago} ago"),
                         },
-                    )),
+                    ))
+                    .beside(style::ty::CAPTION, style::ty::LABEL),
             )
     }
 

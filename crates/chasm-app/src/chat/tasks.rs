@@ -189,12 +189,18 @@ fn step(k: usize, todo: &LiveTodo) -> AnyElement {
             style::muted(),
         ),
     };
-    let time = || div().flex_none().ty(style::ty::MICRO);
+    let time = || div().flex_none();
+    // On the baseline of the task's first line.
+    let ran = |ms: i64| {
+        div()
+            .child(duration(ms / 1000))
+            .beside(style::ty::MICRO, style::ty::LABEL)
+    };
     let worked = todo.worked_ms(now_ms());
     let time = match (todo.status, worked) {
         (TodoStatus::Completed, Some(ms)) if todo.ended_ms.is_some() => Some(
             time()
-                .child(duration(ms / 1000))
+                .child(ran(ms))
                 .text_color(style::alpha(style::muted(), 0.5))
                 .into_any_element(),
         ),
@@ -202,7 +208,7 @@ fn step(k: usize, todo: &LiveTodo) -> AnyElement {
         (TodoStatus::InProgress, Some(ms)) if todo.idle_since.is_some() => Some(
             time()
                 .text_color(style::muted())
-                .child(duration(ms / 1000))
+                .child(ran(ms))
                 .into_any_element(),
         ),
         // Counts up once a second, waiting on approval too.
@@ -216,9 +222,7 @@ fn step(k: usize, todo: &LiveTodo) -> AnyElement {
                         Animation::new(Duration::from_secs(1))
                             .repeat()
                             .with_max_fps(1.),
-                        move |el, _| {
-                            el.child(duration(todo.worked_ms(now_ms()).unwrap_or(0) / 1000))
-                        },
+                        move |el, _| el.child(ran(todo.worked_ms(now_ms()).unwrap_or(0))),
                     )
                     .into_any_element(),
             )

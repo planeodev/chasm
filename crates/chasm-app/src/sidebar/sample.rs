@@ -177,7 +177,7 @@ fn branch(branch: &Branch, in_view: bool) -> Div {
             .flex_none()
             .ml_auto()
             .ty(style::ty::CAPTION.mono())
-            .child(stats::numbers(&stat, false))
+            .child(stats::numbers(&stat, false, style::ty::CAPTION.mono()))
     });
     let lines = (branch.lines.iter().enumerate())
         .map(|(i, s)| session(s, in_view && i == 0).into_any_element());
@@ -200,10 +200,10 @@ fn session(s: &Session, selected: bool) -> Div {
         _ => style::faint(),
     };
     line_box(selected).child(
-        l1().child(shortcut(Some(s.n), selected))
+        l1().child(shortcut(Some(s.n), selected, style::ty::UI))
             .child(tic(status_icon(glyph, style::icon::I14, color)))
             .child(harness_mark(s.harness, selected))
             .child(agent_title(s.title.to_owned(), s.needs_attention, selected))
-            .child(time_label(s.age.to_owned(), age)),
+            .child(time_label(s.age.to_owned(), age, style::ty::UI)),
     )
 }

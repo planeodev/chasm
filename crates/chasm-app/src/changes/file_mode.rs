@@ -1178,7 +1178,9 @@ impl ChangesView {
                 .text_color(if on { style::text() } else { style::muted() })
                 .when(on, |d| d.bg(style::sel()))
                 .child(view.label())
-                .when(view == View::Diff, |d| d.children(lines.map(counts)))
+                .when(view == View::Diff, |d| {
+                    d.children(lines.map(|lines| counts(lines, style::ty::CAPTION)))
+                })
         };
         let segs: Vec<AnyElement> = match fit.full_switch {
             true => (views.iter().copied())

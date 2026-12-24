@@ -169,15 +169,25 @@ pub fn kind_chip(kind: String) -> Div {
         .child(SharedString::from(kind))
 }
 
-/// "+3 −1" in the card's mono figures (`.cds`), `gap` apart.
-pub fn change_counts<T: std::fmt::Display>((added, removed): (T, T), gap: gpui::Rems) -> Div {
+/// "+3 −1" in the card's mono figures (`.cds`), `gap` apart, on the
+/// baseline of the text of role `base` beside them.
+pub fn change_counts<T: std::fmt::Display>(
+    (added, removed): (T, T),
+    gap: gpui::Rems,
+    base: style::ty::Type,
+) -> Div {
+    let figure = |text: String, color| {
+        div()
+            .text_color(color)
+            .child(text)
+            .beside(style::ty::CAPTION.mono(), base)
+    };
     div()
         .flex()
         .flex_none()
         .gap(gap)
-        .ty(style::ty::CAPTION.mono())
-        .child(div().text_color(style::run()).child(format!("+{added}")))
-        .child(div().text_color(style::fail()).child(format!("−{removed}")))
+        .child(figure(format!("+{added}"), style::run()))
+        .child(figure(format!("−{removed}"), style::fail()))
 }
 
 /// A status dot with a soft halo, as an open request's (`.st.approval`).

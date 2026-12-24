@@ -932,7 +932,7 @@ impl ChatView {
             .bg(style::panel())
             .text_color(style::text2())
             .child(format!("{n} changed file{}", if n == 1 { "" } else { "s" }))
-            .child(ui::change_counts(total, style::space::S6))
+            .child(ui::change_counts(total, style::space::S6, style::ty::LABEL))
             .child(div().flex_1())
             .child(self.copy_control(
                 "copy-diff",
@@ -1039,12 +1039,16 @@ impl ChatView {
                             .overflow_hidden()
                             .text_ellipsis()
                             .whitespace_nowrap()
-                            .ty(style::ty::CAPTION.mono())
                             .text_color(style::muted())
-                            .child(dir.to_owned()),
+                            .child(dir.to_owned())
+                            .beside(style::ty::CAPTION.mono(), style::ty::CODE),
                     )
                     .child(copy)
-                    .child(ui::change_counts(counts[i], style::space::S6)),
+                    .child(ui::change_counts(
+                        counts[i],
+                        style::space::S6,
+                        style::ty::CODE,
+                    )),
             );
             if open {
                 let mut body = Vec::new();

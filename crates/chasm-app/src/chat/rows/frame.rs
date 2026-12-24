@@ -142,23 +142,21 @@ pub(in crate::chat::rows) fn status_row() -> Div {
 
 /// What the running turn is doing, with how long it has run.
 pub(in crate::chat::rows) fn working_line(since_ms: i64, prior_ms: i64) -> Div {
-    let elapsed = div()
-        .flex_none()
-        .ty(style::ty::CAPTION)
-        .text_color(style::faint())
-        .with_animation(
-            "working-for",
-            gpui::Animation::new(std::time::Duration::from_secs(1))
-                .repeat()
-                .with_max_fps(1.),
-            move |el, _| {
-                let now = crate::sidebar::now_ms();
-                el.child(format!(
-                    "Working for {}",
-                    crate::chat::dock::duration((prior_ms + (now - since_ms).max(0)) / 1000)
-                ))
-            },
-        );
+    let elapsed = div().flex_none().text_color(style::faint()).with_animation(
+        "working-for",
+        gpui::Animation::new(std::time::Duration::from_secs(1))
+            .repeat()
+            .with_max_fps(1.),
+        move |el, _| {
+            let now = crate::sidebar::now_ms();
+            let ran = crate::chat::dock::duration((prior_ms + (now - since_ms).max(0)) / 1000);
+            el.child(
+                div()
+                    .child(format!("Working for {ran}"))
+                    .beside(style::ty::CAPTION, style::ty::LABEL),
+            )
+        },
+    );
     status_row()
         .child(ui::spinner(style::icon::I11, style::working()))
         .child(ui::shimmer("Working"))

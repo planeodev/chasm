@@ -346,6 +346,19 @@ pub struct EditorStyle {
     pub grow_rows: Option<(usize, usize)>,
 }
 
+impl EditorStyle {
+    /// The style as an editor in `window` draws it: its line height on
+    /// whole device pixels, as GPUI's own text has it. A field then sits
+    /// in a row just as a label of its size does, their text on one
+    /// baseline at every text size.
+    pub fn snapped(&self, window: &Window) -> Self {
+        Self {
+            line_height: window.pixel_snap(self.line_height),
+            ..self.clone()
+        }
+    }
+}
+
 impl Default for EditorStyle {
     fn default() -> Self {
         Self {

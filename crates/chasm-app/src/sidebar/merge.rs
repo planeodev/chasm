@@ -247,23 +247,24 @@ impl Merge {
     /// What a card says of it: what it waits for, does or came to.
     pub fn section(&self, now_ms: i64) -> Div {
         let row = &self.row;
-        let name = |text: &str| {
+        let name = |text: &str, shrinks: bool| {
             div()
+                .when(!shrinks, |d| d.flex_none())
                 .min_w_0()
                 .overflow_hidden()
                 .whitespace_nowrap()
                 .text_ellipsis()
-                .ty(style::ty::CAPTION.mono())
                 .text_color(style::strong())
                 .child(SharedString::from(text.to_owned()))
+                .beside(style::ty::CAPTION.mono(), style::ty::LABEL)
         };
         let head = div()
             .flex()
             .items_center()
             .gap(style::r(6.))
-            .child(name(&row.branch))
+            .child(name(&row.branch, true))
             .child(div().flex_none().text_color(style::faint()).child("into"))
-            .child(name(&row.into).flex_none());
+            .child(name(&row.into, false));
         let mut c = div()
             .relative()
             .flex()
@@ -422,7 +423,7 @@ fn step(glyph: AnyElement, text: String, time: Option<String>) -> Div {
                 .line_clamp(4)
                 .child(SharedString::from(text)),
         )
-        .children(time.map(|t| time_label(t, style::faint())))
+        .children(time.map(|t| time_label(t, style::faint(), style::ty::LABEL)))
 }
 
 fn failed_step(f: &MergeFailure, text: String) -> Div {
@@ -471,14 +472,17 @@ pub(super) fn landed_tag(count: &LandedCount, path: &str, cx: &Ctx) -> Option<Di
         .items_center()
         .gap(style::r(4.))
         .opacity(opacity)
-        .ty(style::ty::CAPTION)
         .whitespace_nowrap()
         .text_color(style::muted())
         .child(icon(Icon::StatusDone, style::icon::I12).text_color(style::merged()))
-        .child(SharedString::from(format!(
-            "{} landed",
-            count.branches.len()
-        )))
+        .child(
+            div()
+                .child(SharedString::from(format!(
+                    "{} landed",
+                    count.branches.len()
+                )))
+                .beside(style::ty::CAPTION, style::ty::CAPTION.mono()),
+        )
         .children(crate::dev_control::maybe_target(|| {
             format!(
                 "landed-{}-{}",

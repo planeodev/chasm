@@ -531,7 +531,7 @@ impl ChangesView {
             .children(
                 (file.lines)
                     .filter(|_| !(self.ignore_whitespace && file.whitespace_only))
-                    .map(counts),
+                    .map(|lines| counts(lines, style::ty::CAPTION.code())),
             )
             .into_any_element()
     }

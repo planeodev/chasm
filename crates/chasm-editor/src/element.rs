@@ -30,19 +30,24 @@ struct LayoutKey {
 }
 
 impl LayoutKey {
-    fn new(editor: &Editor, wrap_width: Pixels, bounds: Bounds<Pixels>) -> Self {
+    fn new(
+        editor: &Editor,
+        style: EditorStyle,
+        wrap_width: Pixels,
+        bounds: Bounds<Pixels>,
+    ) -> Self {
         let placeholder = if editor.buffer.text().is_empty() && editor.buffer.marked().is_none() {
             editor.placeholder.clone()
         } else {
             None
         };
         let placeholder_single_line = placeholder.is_some()
-            && bounds.size.height - editor.style.padding_top - editor.style.padding_bottom
-                < editor.style.line_height * 2.;
+            && bounds.size.height - style.padding_top - style.padding_bottom
+                < style.line_height * 2.;
         Self {
             revision: editor.buffer.revision(),
             wrap_width,
-            style: editor.style.clone(),
+            style,
             marked: editor.buffer.marked(),
             read_only: editor.read_only,
             shaping_epoch: editor.shaping_epoch,
@@ -285,7 +290,7 @@ impl Element for EditorElement {
                         _ => None,
                     });
                     let editor = editor.read(cx);
-                    let style = &editor.style;
+                    let style = editor.style.snapped(window);
                     let width = width.unwrap_or_default();
                     let rows = wrapped_rows(editor, width - style.padding_x * 2., window);
                     size(
@@ -314,10 +319,10 @@ impl Element for EditorElement {
     ) -> Rc<Layout> {
         let _timing = crate::timing::span("editor-layout");
         let editor = self.editor.read(cx);
-        let style = editor.style.clone();
+        let style = editor.style.snapped(window);
         let wrap_width = (bounds.size.width - style.padding_x * 2.).max(px(1.));
 
-        let key = LayoutKey::new(editor, wrap_width, bounds);
+        let key = LayoutKey::new(editor, style.clone(), wrap_width, bounds);
         let mut layout =
             if let Some(previous) = editor.layout.as_ref().filter(|layout| layout.key == key) {
                 (**previous).clone()
@@ -378,7 +383,7 @@ impl Element for EditorElement {
         cx: &mut App,
     ) {
         let editor = self.editor.read(cx);
-        let style = editor.style.clone();
+        let style = layout.key.style.clone();
         let focus_handle = editor.focus_handle.clone();
         let selection = editor.buffer.selection();
         let selected_ranges = editor.selected_ranges();
@@ -777,7 +782,7 @@ fn shown(editor: &Editor, marked: Option<Range<usize>>, style: &EditorStyle) -> 
 /// The size of `editor`'s text and padding: as wide as its longest line,
 /// up to `max_width`, and as tall as its lines wrapped to that width.
 fn fit_size(editor: &Editor, max_width: Option<Pixels>, window: &mut Window) -> gpui::Size<Pixels> {
-    let style = &editor.style;
+    let style = &editor.style.snapped(window);
     let Shown { text, runs, .. } = shown(editor, None, style);
     let pad_x = style.padding_x * 2.;
     let shape = |wrap: Option<Pixels>, window: &mut Window| {
@@ -840,7 +845,9 @@ mod tests {
     fn late_command_emphasis_invalidates_layout(cx: &mut gpui::TestAppContext) {
         let editor = cx.new(|cx| Editor::new("/help", cx));
         editor.update(cx, |editor, cx| {
-            let key = |editor: &Editor| LayoutKey::new(editor, px(400.), Bounds::default());
+            let key = |editor: &Editor| {
+                LayoutKey::new(editor, editor.style.clone(), px(400.), Bounds::default())
+            };
             let plain = key(editor);
             editor.set_emphasis(vec![(0..5, gpui::red())], cx);
             let emphasized = key(editor);
@@ -890,15 +897,15 @@ mod tests {
                     style.line_height * 2. + style.padding_top + style.padding_bottom,
                 ),
             );
-            let k1 = LayoutKey::new(editor, px(180.), one_row);
-            let k2 = LayoutKey::new(editor, px(180.), two_rows);
+            let k1 = LayoutKey::new(editor, editor.style.clone(), px(180.), one_row);
+            let k2 = LayoutKey::new(editor, editor.style.clone(), px(180.), two_rows);
             assert_eq!(k1.placeholder.as_deref(), Some("Write a long placeholder"));
             assert!(k1.placeholder_single_line);
             assert!(!k2.placeholder_single_line);
             assert!(k1 != k2);
 
             editor.set_text("hello", cx);
-            let k_nonempty = LayoutKey::new(editor, px(180.), one_row);
+            let k_nonempty = LayoutKey::new(editor, editor.style.clone(), px(180.), one_row);
             assert_eq!(k_nonempty.placeholder, None);
             assert!(!k_nonempty.placeholder_single_line);
         });

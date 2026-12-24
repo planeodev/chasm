@@ -345,9 +345,9 @@ impl Shell {
                     .min_w_0()
                     .overflow_hidden()
                     .text_ellipsis()
-                    .ty(style::ty::CAPTION.mono())
                     .text_color(style::faint())
-                    .child(SharedString::from(crate::paths::tilde(&path))),
+                    .child(SharedString::from(crate::paths::tilde(&path)))
+                    .beside(style::ty::CAPTION.mono(), style::ty::CODE),
             )
             .child(split::pane_button("popup-hide".into(), Icon::X, tip, cmd, true).on_click(hide));
         let body = match mounted {

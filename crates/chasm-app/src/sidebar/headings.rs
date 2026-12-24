@@ -641,13 +641,16 @@ pub(super) fn project_heading(project: &FocusProject, cx: &Ctx, window: &Window)
                 let id = project.group.id.0.clone();
                 move || format!("summary-{id}")
             })
-            .ty(style::ty::CAPTION)
             .text_color(color)
             .when(gives_way && github_open, |d| d.invisible())
             .when(gives_way, |d| {
                 d.group_hover(group.clone(), |s| s.invisible())
             })
-            .child(SharedString::from(text))
+            .child(
+                div()
+                    .child(SharedString::from(text))
+                    .beside(style::ty::CAPTION, style::ty::UI),
+            )
             .into_any_element(),
     });
     let on_toggle = cx.on_event.clone();
@@ -1172,8 +1175,8 @@ pub(super) fn snoozed_heading(focus: &FocusModel, cx: &Ctx) -> Stateful<Div> {
     .child("Snoozed")
     .child(
         div()
-            .ty(style::ty::CAPTION.mono())
-            .child(SharedString::from(focus.snoozed.len().to_string())),
+            .child(SharedString::from(focus.snoozed.len().to_string()))
+            .beside(style::ty::CAPTION.mono(), style::ty::CAPTION),
     )
 }
 
@@ -1240,7 +1243,7 @@ pub(super) fn snoozed_row(focus: &FocusModel, row: &AgentRow, cx: &Ctx) -> State
     };
     let stop = row.stop.as_ref().map(|s| {
         let (label, color) = menu::stop_tag(s);
-        covered(time_label(label.to_owned(), color))
+        covered(time_label(label.to_owned(), color, style::ty::UI))
     });
     // Without a hover of its own, as the row's tells it.
     let time = clock::slot(row, cx.now_ms).map(|slot| {
@@ -1269,11 +1272,11 @@ pub(super) fn snoozed_row(focus: &FocusModel, row: &AgentRow, cx: &Ctx) -> State
                 .overflow_hidden()
                 .whitespace_nowrap()
                 .text_ellipsis()
-                .ty(style::ty::CAPTION.mono())
-                .child(SharedString::from(branch)),
+                .child(SharedString::from(branch))
+                .ty(style::ty::CAPTION.mono()),
         )
         .child(div().flex_1())
-        .child(time_label(until, style::faint()))
+        .child(time_label(until, style::faint(), style::ty::CAPTION.mono()))
         .child(harness_mark(row.harness, selected));
     let frame = div()
         .id(SharedString::from(format!("snoozed-{id}")))
@@ -1299,7 +1302,7 @@ pub(super) fn snoozed_row(focus: &FocusModel, row: &AgentRow, cx: &Ctx) -> State
         })
         .child(
             l1().h(style::r(18.))
-                .child(shortcut(None, selected))
+                .child(shortcut(None, selected, style::ty::UI))
                 .child(tic(status_icon(mark, mark_size, mark_color)))
                 .child(title(row.title.clone()).text_color(style::text()))
                 .children(stop)

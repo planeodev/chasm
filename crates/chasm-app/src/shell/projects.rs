@@ -424,7 +424,6 @@ impl Shell {
                 .overflow_hidden()
                 .whitespace_nowrap()
                 .text_ellipsis()
-                .ty(style::ty::CAPTION)
                 .text_color(style::faint())
                 .child(SharedString::from(text))
         };
@@ -488,13 +487,18 @@ impl Shell {
                 .children(place.map(|place| {
                     faint(place)
                         .max_w(style::r(160.))
-                        .ty(style::ty::CAPTION.mono())
+                        .beside(style::ty::CAPTION.mono(), style::ty::UI)
                 }))
                 .child(
-                    faint(super::worktree_log::age(hit.last_ms, now))
+                    div()
+                        .flex_none()
                         .w(style::r(32.))
                         .flex()
-                        .justify_end(),
+                        .justify_end()
+                        .child(
+                            faint(super::worktree_log::age(hit.last_ms, now))
+                                .beside(style::ty::CAPTION, style::ty::UI),
+                        ),
                 )
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     this.continue_hit(&hit, None, window, cx)

@@ -1825,9 +1825,9 @@ impl ChatView {
                             div()
                                 .flex_none()
                                 .w(style::r(18.))
-                                .ty(style::ty::CAPTION.mono())
                                 .text_color(style::faint())
-                                .child(SharedString::from((i + 1).to_string())),
+                                .child(SharedString::from((i + 1).to_string()))
+                                .beside(style::ty::CAPTION.mono(), style::ty::LABEL),
                         )
                         .child(
                             div()
@@ -1858,13 +1858,16 @@ impl ChatView {
                                     .flex()
                                     .items_center()
                                     .gap(style::space::S5)
-                                    .ty(style::ty::CAPTION)
                                     .text_color(style::muted())
                                     .child(
                                         icon(Icon::Steer, style::icon::I11)
                                             .text_color(style::muted()),
                                     )
-                                    .child("Steer"),
+                                    .child(
+                                        div()
+                                            .child("Steer")
+                                            .beside(style::ty::CAPTION, style::ty::LABEL),
+                                    ),
                             )
                         })
                         .when(n > 1, |d| {
@@ -2367,19 +2370,24 @@ impl ChatView {
 
 pub(super) use crate::fmt::duration;
 
-/// Seconds since `since_ms`, counting up each second.
+/// Seconds since `since_ms`, counting up each second, in a row of labels.
 pub(super) fn elapsed(id: &str, since_ms: i64) -> AnyElement {
     let label = move || duration(((crate::sidebar::now_ms() - since_ms) / 1000).max(0));
     div()
         .flex_none()
-        .ty(style::ty::CAPTION)
         .text_color(style::faint())
         .with_animation(
             ElementId::Name(format!("task-for-{id}").into()),
             gpui::Animation::new(Duration::from_secs(1))
                 .repeat()
                 .with_max_fps(1.),
-            move |el, _| el.child(label()),
+            move |el, _| {
+                el.child(
+                    div()
+                        .child(label())
+                        .beside(style::ty::CAPTION, style::ty::LABEL),
+                )
+            },
         )
         .into_any_element()
 }

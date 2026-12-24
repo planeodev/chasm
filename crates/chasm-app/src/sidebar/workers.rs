@@ -353,7 +353,7 @@ fn compact_row(w: &Worker, cx: &Ctx) -> AnyElement {
     let end = |d: Div| d.debug_selector(|| format!("worker-end-{}", a.id));
     let l1 = l1()
         .gap(style::r(ROW_GAP))
-        .child(shortcut(l.shortcut, selected))
+        .child(shortcut(l.shortcut, selected, style::ty::CAPTION.mono()))
         .child(tic(lead))
         .child(tic(match &w.group.pr {
             Some(pr) => icon(Icon::Pr, style::icon::I13).text_color(pr_color(pr)),
@@ -391,7 +391,10 @@ fn compact_row(w: &Worker, cx: &Ctx) -> AnyElement {
                 let (carded, id) = (cx.props.peek.worker_carded.clone(), a.id);
                 Rc::new(move |cx| carded(id, cx))
             };
-            let time = time.map(|(text, color)| or_archiving(time_label(text, color), a, cx));
+            let time = time.map(|(text, color)| {
+                let base = style::ty::CAPTION.mono();
+                or_archiving(time_label(text, color, base), a, base, cx)
+            });
             l1.child(branch.flex_initial().min_w_0())
                 .children(stats::view(w.group, &w.worktree, room, carded, cx))
                 .child(covered(

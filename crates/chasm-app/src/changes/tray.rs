@@ -250,9 +250,9 @@ impl ChangesView {
             .when(away > 0 && !open, |d| {
                 d.child(
                     div()
-                        .ty(style::ty::CAPTION)
                         .text_color(style::wait())
-                        .child(format!("{away} out of view")),
+                        .child(format!("{away} out of view"))
+                        .beside(style::ty::CAPTION, style::ty::LABEL),
                 )
             })
     }

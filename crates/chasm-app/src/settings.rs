@@ -1057,9 +1057,9 @@ impl SettingsPage {
                     .flex_1()
                     .min_w_0()
                     .truncate()
-                    .ty(style::ty::CAPTION.mono())
                     .text_color(style::faint())
-                    .child(SharedString::from(crate::paths::tilde(&config.path))),
+                    .child(SharedString::from(crate::paths::tilde(&config.path)))
+                    .beside(style::ty::CAPTION.mono(), style::ty::TITLE),
             )
             .child(self.diagnostics(cx))
             .child(button("settings-open-config", "Open config.yaml").on_click(
@@ -1828,7 +1828,11 @@ impl SettingsPage {
             .gap_x(style::r(8.))
             .ty(style::ty::CAPTION)
             .text_color(style::faint())
-            .child(div().ty(style::ty::CAPTION.mono()).child(key))
+            .child(
+                div()
+                    .child(key)
+                    .beside(style::ty::CAPTION.mono(), style::ty::CAPTION),
+            )
             .child(
                 div()
                     .id(SharedString::from(format!("settings-place-{key}")))

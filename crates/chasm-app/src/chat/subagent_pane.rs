@@ -1643,7 +1643,7 @@ fn measure_width(slot: Rc<Cell<Option<Pixels>>>, view: EntityId) -> impl IntoEle
 
 /// "+a −d" in the run and fail colours.
 fn line_counts(lines: (u32, u32)) -> Div {
-    ui::change_counts(lines, style::space::S4)
+    ui::change_counts(lines, style::space::S4, style::ty::LABEL)
 }
 
 /// A note across the column between two rules.

@@ -237,6 +237,10 @@ impl ChatView {
         let (words, command) = doing(agent, asks);
         let title = row_title(agent);
         let titled = title.is_some();
+        let name_ty = match titled {
+            true => style::ty::CAPTION,
+            false => style::ty::LABEL,
+        };
         let waits = agent.phase == SubagentPhase::NeedsApproval;
         let opens = agent.task.clone().filter(|_| agent.openable);
         let open = opens.is_some() && self.subagent_open() == agent.task.as_ref();
@@ -329,21 +333,15 @@ impl ChatView {
                     // is gone, so the clock keeps its place.
                     .min_w_0()
                     .overflow_hidden()
-                    .when(titled, |d| {
-                        d.ty(style::ty::CAPTION).text_color(style::faint())
-                    })
+                    .when(titled, |d| d.text_color(style::faint()))
                     .when(!titled, |d| d.text_color(style::text()))
                     .flex()
                     .items_center()
                     .gap(style::space::S6)
-                    .child(super::rows::ellipsis(name.clone()))
+                    .child(super::rows::ellipsis(name.clone()).beside(name_ty, style::ty::LABEL))
                     .children(agent.effort.as_deref().map(|effort| {
-                        let ty = if titled {
-                            style::ty::CAPTION
-                        } else {
-                            style::ty::LABEL
-                        };
-                        super::settings::effort_mark(effort, &agent.efforts, ty, cx)
+                        super::settings::effort_mark(effort, &agent.efforts, name_ty, cx)
+                            .ty_beside(name_ty, style::ty::LABEL, cx)
                             .when(!titled, |d| d.text_color(style::muted()))
                             .debug_selector({
                                 let key = key.clone();
@@ -360,9 +358,14 @@ impl ChatView {
                     .gap(style::space::S4)
                     .pl(style::space::S6)
                     .overflow_hidden()
-                    .ty(style::ty::CAPTION)
                     .text_color(if waits { style::wait() } else { style::muted() })
-                    .child(div().min_w_0().truncate().child(SharedString::from(words)))
+                    .child(
+                        div()
+                            .min_w_0()
+                            .truncate()
+                            .child(SharedString::from(words))
+                            .beside(style::ty::CAPTION, style::ty::LABEL),
+                    )
                     .children(command.map(|c| {
                         div()
                             .flex_1()
@@ -370,7 +373,7 @@ impl ChatView {
                             .truncate()
                             .text_color(style::soft())
                             .child(SharedString::from(c))
-                            .beside(style::ty::CAPTION.mono(), style::ty::CAPTION)
+                            .beside(style::ty::CAPTION.mono(), style::ty::LABEL)
                     })),
             )
             .child(subagents::step_tape(

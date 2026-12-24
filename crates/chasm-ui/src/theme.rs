@@ -638,6 +638,46 @@ mod tests {
         }
     }
 
+    /// A label and a field of one role in a row centre alike, so their text
+    /// shares a baseline, at every text size.
+    #[gpui::test]
+    fn a_field_sits_level_with_a_label_of_its_role(cx: &mut gpui::TestAppContext) {
+        use crate::tokens::ty::{LABEL, TITLE, Typed as _, UI};
+        let cx = cx.add_empty_window();
+        for role in [LABEL, UI, TITLE] {
+            for text_size in 10..=24 {
+                let zoom = text_size as f32 / 14.;
+                let field = cx.update(|window, cx| {
+                    window.set_rem_size(crate::tokens::REM * zoom);
+                    let style = zoom_editor(Palette::dark().inline_editor_style(role), zoom);
+                    cx.new(|cx| {
+                        let mut editor = Editor::new("mobile-access", cx);
+                        editor.set_style(style, cx);
+                        editor
+                    })
+                });
+                let space = gpui::size(px(400.), px(100.)).map(gpui::AvailableSpace::Definite);
+                cx.draw(point(px(0.), px(0.)), space, |_, _| {
+                    let part =
+                        |name: &'static str| gpui::div().debug_selector(move || name.to_owned());
+                    gpui::div()
+                        .size_full()
+                        .flex()
+                        .items_center()
+                        .child(part("label").flex_none().ty(role).child("Move to"))
+                        .child(part("field").flex_1().child(field.clone()))
+                });
+                let label = cx.debug_bounds("label").unwrap();
+                let field = cx.debug_bounds("field").unwrap();
+                assert_eq!(
+                    (label.top(), label.size.height),
+                    (field.top(), field.size.height),
+                    "{role:?} at {text_size}"
+                );
+            }
+        }
+    }
+
     #[gpui::test]
     fn a_text_field_opens_its_menu_on_a_right_click(cx: &mut gpui::TestAppContext) {
         cx.update(|cx| {

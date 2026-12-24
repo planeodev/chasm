@@ -651,16 +651,16 @@ fn row(
                 .when(acts, |d| d.group_hover(hover.clone(), |s| s.invisible()))
                 .child(
                     div()
-                        .ty(style::ty::CAPTION.mono())
-                        .child(SharedString::from(format!("#{number}"))),
+                        .child(SharedString::from(format!("#{number}")))
+                        .beside(style::ty::CAPTION.mono(), style::ty::UI),
                 )
                 .when(worktree.is_none(), |d| {
                     d.child(
-                        div()
-                            .min_w(style::r(AGE))
-                            .flex()
-                            .justify_end()
-                            .child(SharedString::from(sidebar::ago(item.created_ms, now_ms))),
+                        div().min_w(style::r(AGE)).flex().justify_end().child(
+                            div()
+                                .child(SharedString::from(sidebar::ago(item.created_ms, now_ms)))
+                                .beside(style::ty::CAPTION, style::ty::UI),
+                        ),
                     )
                 }),
         )
@@ -680,9 +680,13 @@ fn row(
         .flex()
         .items_center()
         .gap(style::r(7.))
-        .ty(style::ty::CAPTION)
         .text_color(style::faint())
-        .children(involves.map(|(text, color)| div().text_color(color).child(text)))
+        .children(involves.map(|(text, color)| {
+            div()
+                .text_color(color)
+                .child(text)
+                .beside(style::ty::CAPTION, style::ty::UI)
+        }))
         .children(worktree.map(|w| {
             div()
                 .debug_selector(move || format!("github-worktree-{number}"))
@@ -692,7 +696,7 @@ fn row(
                 .gap(style::r(4.))
                 .text_color(style::text2())
                 .child(icon(Icon::Branch, style::icon::I11).text_color(style::muted()))
-                .child(cut(w.label.clone()).ty(style::ty::CAPTION.mono()))
+                .child(cut(w.label.clone()).beside(style::ty::CAPTION.mono(), style::ty::UI))
         }))
         .children(item.checks.map(sidebar::checks_mark))
         .child(end);

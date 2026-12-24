@@ -130,8 +130,8 @@ impl ChatView {
             .child(ellipsis(agents_call(name, input, running)).min_w_0())
             .child(
                 time.flex_none()
-                    .ty(style::ty::CAPTION)
-                    .text_color(style::faint()),
+                    .text_color(style::faint())
+                    .beside(style::ty::CAPTION, style::ty::LABEL),
             )
             .child(div().flex_1())
             .child(Hover::revealed(copy, &group))
@@ -160,14 +160,14 @@ impl ChatView {
                     .child("Tasks")
                     .child(
                         div()
-                            .ty(style::ty::CAPTION)
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(if done == todos.len() {
                                 style::run()
                             } else {
                                 style::faint()
                             })
-                            .child(format!("{done}/{}", todos.len())),
+                            .child(format!("{done}/{}", todos.len()))
+                            .beside(style::ty::CAPTION, style::ty::LABEL),
                     ),
             )
             .children(todos.iter().map(|t| {

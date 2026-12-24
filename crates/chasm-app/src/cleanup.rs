@@ -1388,9 +1388,9 @@ impl Cleanup {
                 d.child(
                     div()
                         .flex_none()
-                        .ty(style::ty::CAPTION)
                         .text_color(style::faint())
-                        .child(SharedString::from(bytes(subtotal))),
+                        .child(SharedString::from(bytes(subtotal)))
+                        .beside(style::ty::CAPTION, style::ty::LABEL),
                 )
             })
     }

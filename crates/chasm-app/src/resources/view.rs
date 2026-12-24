@@ -272,7 +272,7 @@ impl Table<'_> {
                 None,
             );
         }
-        let diff = sidebar::stats::describe(g);
+        let diff = sidebar::stats::describe(g, style::ty::LABEL.mono());
         let top = div()
             .flex()
             .items_center()
@@ -1418,7 +1418,8 @@ pub fn processes_head(on_close: impl Fn(&ClickEvent, &mut Window, &mut App) + 's
             div()
                 .flex_1()
                 .min_w_0()
-                .child("updated every 2 s while open"),
+                .child("updated every 2 s while open")
+                .beside(style::ty::CAPTION, style::ty::LABEL),
         )
         .child(
             div()
