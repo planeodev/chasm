@@ -2,6 +2,59 @@
 
 ## Unreleased
 
+## v0.1.10 (2026-12-25)
+
+- New: [Put your own items in the status bar](https://chasm.raine.dev/status-bar/), such as a server's state with a CPU graph. Ask an agent for one or write a small program in `~/.config/chasm/statusbar/`.
+- New: [Choose what is in the status bar and in which order](https://chasm.raine.dev/status-bar/#choosing-what-is-in-the-bar) in Settings → Status bar, or with `status_bar.left` and `status_bar.right`.
+- New: [Continue a conversation in a worktree](https://chasm.raine.dev/worktrees/#moving-a-session-to-a-worktree). Ask the agent to, choose “Move to worktree…” in the session menu or run `chasm agent move`. The conversation, draft and queued prompts move along, and uncommitted changes can too.
+- New: Searching History lists the best matches first, and finds sessions despite a misremembered word or different spacing, such as `browser mcp` for `browsermcp`. `chasm history search` and `list` rank the same way.
+- New: See a worktree's past sessions on its page when it has no tabs, or with “Past sessions” in its right-click menu. Sessions that ran elsewhere but mention its path are included.
+- New: Snooze an agent “Until I wake it” to keep it in the Snoozed group even when you send it a prompt or it needs you.
+- New: Step a tab's panes through side by side, stacked, main left, main top and grid layouts with Next layout (prefix, then `.`).
+- New: Open a changed file whole from its header or right-click menu in the diff, with Markdown rendered. Press O or Esc to go back to the same place in the diff.
+- New: Agents can move a running terminal from its tab into a split beside their chat without restarting its command, using `chasm pane move <terminal-id> --side down`.
+- Breaking: `ui.usage_meters` is now `status_bar.usage.style`. If you set it to `stacked`, move the setting or choose the style again in Settings → Status bar.
+- Changed: [Background watches](https://chasm.raine.dev/watches/) start as soon as an agent sets them up, with a card in the chat to pause or stop them. Drafts you hadn't started are removed.
+- Changed: Chasm records a worktree's base branch in Git config as `branch.<name>.chasm-base`. It still reads `workmux-base`, but Workmux doesn't see bases set in Chasm. [#15](https://github.com/raine/chasm/issues/15)
+- UX: Worktrees with no agent, terminal or tab open, or with only snoozed agents, fold under a “quiet worktrees” line at the end of their project. It also says how many have uncommitted changes.
+- UX: A new chat with no agent ready lists the agents to install or sign in to, and continues by itself once one is ready.
+- UX: Snoozed agents in the sidebar show when they were last active, and a spinner while they work.
+- UX: Worktree cleanup removes up to four worktrees at once, also in one project, so their `pre_remove` hooks can overlap.
+- UX: The checkbox above “Delete branch” in worktree cleanup selects every branch, including ones that aren't merged. The line above the list says how many aren't.
+- UX: Recently removed lists worktrees with work that isn't on the base branch and folds the rest into one line.
+- UX: An agent is told why its background watch paused, such as a missing sign-in, so it can fix it or tell you.
+- Perf: Chasm uses much less CPU and writes far less to disk during long agent runs. History may take up to a minute to find a long session by its latest messages.
+- Perf: Builds in projects with many worktrees use much less CPU in the background.
+- Perf: Scrolling and typing are lighter in chats with long code blocks or large tables, and beside the Changes panel.
+- Perf: The window chooser and command palette open and filter faster with many worktrees and sessions.
+- Perf: Prompts reach the agent a little sooner, most noticeably in large repositories.
+- Perf: Copying large directories such as `node_modules` into a new worktree is several times faster on macOS, and Skip stops it.
+- Fix: On Windows, switching worktrees no longer flashes terminal windows that take focus. [#16](https://github.com/raine/chasm/issues/16)
+- Fix: On Windows, Chasm no longer opens a console window beside the app. [#17](https://github.com/raine/chasm/issues/17)
+- Fix: On Linux, Chasm no longer keeps a CPU core busy watching a large OpenCode data directory. [#13](https://github.com/raine/chasm/pull/13)
+- Fix: On Linux, a `target` directory copied into a new worktree with `files.copy` no longer makes Cargo run code from the main checkout.
+- Fix: Opening the window again with a chat showing no longer crashes the app.
+- Fix: A message sent while Claude asks several questions is no longer lost. Claude gets it right after your answers, and answers you were still writing are kept.
+- Fix: A chat no longer keeps saying “Working” after its turn ended when you had sent a message during the turn and switched to another chat.
+- Fix: `chasm agent new` and `chasm agent send` say at once when Antigravity, Codex or Pi can't start, instead of waiting a minute. The agent no longer shows as idle.
+- Fix: Background watches keep going when the network is down, a service limits requests or a program such as `gh` is updated.
+- Fix: Restarting `chasmd` no longer switches the window to another worktree.
+- Fix: Keyboard shortcuts work after selecting a session while the Changes panel is maximized, and the keyboard returns to the chat when a menu closes by itself.
+- Fix: `pre_merge` hooks follow `worktree.hook_timeout` instead of always stopping after 10 minutes.
+- Fix: Removing several worktrees of one project at once no longer fails on Git's locks or on commits their branches share.
+- Fix: Trying again after a worktree couldn't be created no longer fails because its branch already exists.
+- Fix: A worker's background merge is reported to its coordinator once, together with the worker's report.
+- Fix: Clicking a link to an executable script shows it in the side panel, and ⌘-click (Ctrl-click on Linux and Windows) opens it in the editor.
+- Fix: An SVG can no longer make Chasm open other files. Pictures it links to as separate files aren't shown.
+- Fix: A long command in an open tool card can be scrolled to its end.
+- Fix: The buttons of Recently removed, Remove worktree and other dialogs stay in view when their content is long or the window is small.
+- Fix: The maximized Changes panel shows its file tree at once.
+- Fix: Rendered Markdown files show front matter as muted text.
+- Fix: “1 landed” and merge or setup progress in the sidebar no longer jump away from the pointer.
+- Fix: Opening or closing a shell no longer makes it flash on a line of its own in the sidebar.
+- Fix: Project icons no longer blink when the text size or theme changes.
+- Fix: Text in picker, chooser and command palette rows lines up on one baseline.
+
 ## v0.1.9 (2026-12-23)
 
 - New: Browse a branch's commits in the Changes panel. See everything since the base branch, the last turn, uncommitted changes, one commit or several in a row.
