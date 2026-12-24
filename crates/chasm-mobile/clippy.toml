@@ -1,0 +1,7 @@
+# chasmd starts every child through chasm_core::spawn, so that no child holds
+# the pipes of another. Tests may start theirs directly.
+disallowed-methods = [
+    { path = "std::process::Command::spawn", reason = "start children with chasm_core::spawn::spawn" },
+    { path = "std::process::Command::output", reason = "start children with chasm_core::spawn::output" },
+    { path = "std::process::Command::status", reason = "start children with chasm_core::spawn::status" },
+]

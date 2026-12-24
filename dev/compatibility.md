@@ -23,6 +23,7 @@ rustdoc and `PROTOCOL.md` of `chasm-mobile-protocol`.
 | Shim protocol | `chasm_shim_protocol::PROTOCOL` | Kept at 1; new messages are negotiated per connection with `Features` bits. |
 | Mobile contract | `chasm_mobile_protocol::message::VERSION` | A phone and computer connect only if they share it. The opening exchange never changes, so a mismatch can say which side to update. |
 | Database schema | `PRAGMA user_version` | Migrations only go forward. |
+| Mobile settings | `version` in `mobile.json` | A build that finds a newer version keeps mobile access off and leaves the file alone. |
 
 ## App or CLI and chasmd
 

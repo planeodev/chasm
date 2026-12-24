@@ -12,7 +12,8 @@
 //! [`Command::spawn`] returns only once the child has exec'd, so no child
 //! started here holds the pipes [`Command`] made for another. A process
 //! must start all its children here for that to hold. Descriptors made
-//! elsewhere while a child starts, such as sockets, may still be inherited.
+//! elsewhere while a child starts, such as sockets, may still be inherited,
+//! unless they are made in [`between`].
 //!
 //! On Windows, a console program started by a process without a console
 //! gets a new one, in a window that opens on the screen and takes focus.
@@ -129,6 +130,14 @@ fn start(cmd: &mut Command) -> io::Result<Child> {
     // A panic while it was held leaves nothing half done.
     let _only = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     cmd.spawn()
+}
+
+/// Runs `open` while no child is starting. A child can't inherit a
+/// descriptor that `open` makes and marks close-on-exec, as the standard
+/// library does. `open` must be quick and start no child.
+pub fn between<T>(open: impl FnOnce() -> T) -> T {
+    let _only = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    open()
 }
 
 /// [`Command::output`], started as [`spawn`] starts a child: stdin is
