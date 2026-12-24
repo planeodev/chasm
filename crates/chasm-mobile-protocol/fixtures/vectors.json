@@ -1,0 +1,36 @@
+{
+  "host" : {
+    "ephemeral_private" : "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "private" : "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "public" : "8f40c5adb68f25624ae5b214ea767a6ec94d829d3d7b5e1ad1ba6f3e2138285f"
+  },
+  "host_handshake" : "0030358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd1662543f81240abb11d269b5c3386a1837437a",
+  "host_sends" : [
+    {
+      "frame" : "009eb6ef86187de586e1b4c867b68af96bb636abd353e4417a5bef02a0692a2f57d0d1e96d318134120696c70ed72c8e5f80a47648a3b0d2cd5efefe2da29f9ac0cfaecda213325e9100ee28d5f6ac89f9142126deb0ae6683e9c488de70086aa38abb44b49ec5dd7fb36b6dc7824261b0f72c2a443fde3cdf4ac05836fec4ed0aee7539a2045804c30b9a5e455a8a45fffe286960e4c02b858099d706b040cc",
+      "message" : "{\"type\":\"welcome\",\"version\":1,\"app_version\":\"0.2.0\",\"host\":\"Test Mac\",\"now_ms\":1766620800000,\"endpoints\":[\"192.168.1.42:41000\"],\"actions\":[]}"
+    },
+    {
+      "frame" : "002654b0fed72ad4e79d72f15addd21306794764c340fb6eefd560bbbbb7f88b01408aa202b5dd27",
+      "message" : "{\"type\":\"pong\",\"n\":1}"
+    }
+  ],
+  "label" : "chasm mobile",
+  "pattern" : "Noise_IK_25519_ChaChaPoly_SHA256",
+  "phone" : {
+    "ephemeral_private" : "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+    "private" : "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+    "public" : "79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a"
+  },
+  "phone_handshake" : "0060675dd574ed7789310b3d2e7681f3790b466c773b1521fecf36577958371ea52fe0b7b627f0aeccb778e0444f45ee075cafcc3461a07f088e1c28f8314046f2003cfd4facd23263025433358d039b96e7950ff73b67ea34c230c24b7343174431",
+  "phone_sends" : [
+    {
+      "frame" : "0086f84f2eae67cbf64ace2abf65fb704d1b3e35735c610b82e0e19079f004d423a105593cf6522af96fb033338308b8274f2d33272ea9f0e83124e103b9550747303cb3c593cbd805ea6835d5cf43907df380c965e293152c4303c96022bca7a5488b1e58301e01f481118dadc3837942c7034603a2abbac4bb5c6dff21a8ffd357b5e0bfbd80e2",
+      "message" : "{\"min\":1,\"max\":1,\"app\":\"Example\",\"app_version\":\"1.0\",\"device\":\"Test phone\",\"code\":\"00112233445566778899aabbccddeeff\"}"
+    },
+    {
+      "frame" : "00268ed27adf2f3bca9e029b0d00fd0e6743bd1e9dbc126e6cf0b48a4538925e131bc711a51212ba",
+      "message" : "{\"type\":\"ping\",\"n\":1}"
+    }
+  ]
+}

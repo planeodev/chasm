@@ -1,0 +1,1 @@
+{"type": "welcome", "version": 1, "app_version": "0.2.0", "host": "Test Mac", "now_ms": 1766620800000, "endpoints": ["192.168.1.42:41000", "[fd7a::1]:41000"], "actions": ["example"]}

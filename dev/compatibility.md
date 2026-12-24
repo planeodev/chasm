@@ -12,7 +12,8 @@ upgrade replaces processes at different times:
 - **chasm**, the CLI, is one process per command.
 
 Wire rules are in the rustdoc of `chasm-protocol` (app and CLI to chasmd) and
-`chasm-shim-protocol` (chasmd and app to a shim).
+`chasm-shim-protocol` (chasmd and app to a shim). Those for phones are in the
+rustdoc and `PROTOCOL.md` of `chasm-mobile-protocol`.
 
 | Version | Where | Role |
 | --- | --- | --- |
@@ -20,6 +21,7 @@ Wire rules are in the rustdoc of `chasm-protocol` (app and CLI to chasmd) and
 | Build sequence | `chasm_build::BUILD_SEQ` | Orders builds: a newer client may replace an older chasmd, never the reverse. |
 | chasmd protocol | `chasm_protocol::PROTOCOL` | Bumped for any change the previous version can't read. |
 | Shim protocol | `chasm_shim_protocol::PROTOCOL` | Kept at 1; new messages are negotiated per connection with `Features` bits. |
+| Mobile contract | `chasm_mobile_protocol::message::VERSION` | A phone and computer connect only if they share it. The opening exchange never changes, so a mismatch can say which side to update. |
 | Database schema | `PRAGMA user_version` | Migrations only go forward. |
 
 ## App or CLI and chasmd
