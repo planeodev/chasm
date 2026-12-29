@@ -1,0 +1,12 @@
+ui:
+  theme: default
+  text_size: 15
+agents:
+  default_harness: claude
+  order: [claude, codex]
+  default_mode:
+    codex: default
+    claude: default
+  auto_continue: false
+titles:
+  generate: false

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "participants": [
+    {
+      "id": "a0",
+      "label": "Owner",
+      "type": "external"
+    },
+    {
+      "id": "a1",
+      "label": "Source",
+      "type": "backend"
+    },
+    {
+      "id": "a2",
+      "label": "Package",
+      "type": "backend"
+    },
+    {
+      "id": "a3",
+      "label": "Report",
+      "type": "backend"
+    },
+    {
+      "id": "a4",
+      "label": "Approver",
+      "type": "external"
+    }
+  ],
+  "messages": [
+    {
+      "y": 180,
+      "label": "Review step 1",
+      "variant": "emphasis",
+      "from": "a0",
+      "to": "a1"
+    },
+    {
+      "y": 248,
+      "label": "Review step 2",
+      "variant": "default",
+      "from": "a1",
+      "to": "a2"
+    },
+    {
+      "y": 316,
+      "label": "Review step 3",
+      "variant": "default",
+      "from": "a2",
+      "to": "a3"
+    },
+    {
+      "y": 384,
+      "label": "Review step 4",
+      "variant": "default",
+      "from": "a3",
+      "to": "a4"
+    },
+    {
+      "y": 452,
+      "label": "Review step 5",
+      "variant": "return",
+      "from": "a4",
+      "to": "a2"
+    },
+    {
+      "y": 520,
+      "label": "Review step 6",
+      "variant": "return",
+      "from": "a2",
+      "to": "a0"
+    }
+  ],
+  "meta": {
+    "title": "Review"
+  }
+}

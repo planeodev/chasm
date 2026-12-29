@@ -1,0 +1,202 @@
+{
+  "org": "example.test",
+  "leader": "cto",
+  "crews": [
+    {
+      "id": "demo-website",
+      "title": "Voting app",
+      "policy": "explain-only",
+      "held": [],
+      "cluster": "demo-1",
+      "active": [
+        "distinguished",
+        "principal",
+        "docker",
+        "kubernetes",
+        "github",
+        "ui",
+        "reviewer"
+      ],
+      "roster": [
+        "distinguished",
+        "principal",
+        "docker",
+        "kubernetes",
+        "github",
+        "ui",
+        "reviewer",
+        "gitops",
+        "observability",
+        "k8s-upgrades",
+        "aws",
+        "gcp",
+        "gke",
+        "terraform",
+        "identity",
+        "vault",
+        "artifacts",
+        "kagent",
+        "knowledge"
+      ],
+      "repository": "example/demo-website",
+      "principal": "principal",
+      "ticket": "WEB-1",
+      "goal": "Collect evidence on a sample image for human review."
+    },
+    {
+      "id": "demo-presentation",
+      "title": "Online Boutique",
+      "policy": "propose-only-human-review",
+      "held": [
+        "example/other"
+      ],
+      "cluster": "demo-2",
+      "active": [
+        "distinguished",
+        "principal",
+        "docker",
+        "kubernetes",
+        "github",
+        "gitops",
+        "ui",
+        "reviewer"
+      ],
+      "roster": [
+        "distinguished",
+        "principal",
+        "docker",
+        "kubernetes",
+        "github",
+        "gitops",
+        "ui",
+        "reviewer",
+        "observability",
+        "k8s-upgrades",
+        "aws",
+        "gcp",
+        "gke",
+        "terraform",
+        "identity",
+        "vault",
+        "artifacts",
+        "kagent",
+        "knowledge"
+      ],
+      "repository": "example/demo-presentation",
+      "principal": "principal",
+      "ticket": "SHOP-2",
+      "goal": "Collect evidence on a sample image for human review."
+    }
+  ],
+  "roles": {
+    "cto": {
+      "name": "Virtual CTO",
+      "scope": "organization",
+      "mission": "Review the synthetic example as Virtual CTO. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "distinguished": {
+      "name": "Distinguished Engineer",
+      "scope": "crew",
+      "mission": "Review the synthetic example as Distinguished Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "principal": {
+      "name": "Principal Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Principal Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "kubernetes": {
+      "name": "Kubernetes Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Kubernetes Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "docker": {
+      "name": "Container Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Container Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "github": {
+      "name": "GitHub Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as GitHub Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "gitops": {
+      "name": "GitOps Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as GitOps Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "observability": {
+      "name": "Observability Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Observability Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "k8s-upgrades": {
+      "name": "Kubernetes Architect",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Kubernetes Architect. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "aws": {
+      "name": "AWS Architect",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as AWS Architect. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "gcp": {
+      "name": "GCP Architect",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as GCP Architect. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "gke": {
+      "name": "GKE Architect",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as GKE Architect. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "terraform": {
+      "name": "Terraform Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Terraform Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "identity": {
+      "name": "Identity Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Identity Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "vault": {
+      "name": "Vault Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Vault Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "artifacts": {
+      "name": "Artifact Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Artifact Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "kagent": {
+      "name": "Agent Runtime Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Agent Runtime Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "knowledge": {
+      "name": "Knowledge Librarian",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Knowledge Librarian. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "reviewer": {
+      "name": "Independent Reviewer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as Independent Reviewer. Explain assumptions and hand evidence to a human. Do not make changes."
+    },
+    "ui": {
+      "name": "UI Verification Engineer",
+      "scope": "workspace",
+      "mission": "Review the synthetic example as UI Verification Engineer. Explain assumptions and hand evidence to a human. Do not make changes."
+    }
+  },
+  "routes": {
+    "code": "Claude Code",
+    "ui": "Codex"
+  },
+  "tools": [
+    "search",
+    "github",
+    "kubernetes"
+  ]
+}
