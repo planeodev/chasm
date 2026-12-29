@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>@@ticket@@ • @@role@@</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --tone: @@color@@;
+      margin: 0;
+      color: #172e38;
+      background: #f2f5f6;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--tone);
+      color: white;
+      padding: 12px 5%;
+      font-size: 13px;
+    }
+    main {
+      margin: auto;
+      padding: 4% 5%;
+      max-width: 900px;
+    }
+    h1 {
+      font-size: clamp(21px, 4.1vw, 34px);
+      letter-spacing: -0.04em;
+      margin: 1px 0 3px;
+    }
+    small {
+      font: 600 12px system-ui;
+      color: var(--tone);
+      letter-spacing: 0.05em;
+    }
+    p {
+      margin: 6px 0 14px;
+    }
+    section {
+      background: white;
+      border: 1px solid #dae3e6;
+      border-radius: 12px;
+      padding: 3%;
+      margin: 15px 0;
+    }
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 10px 0;
+    }
+    nav b {
+      flex: 1;
+      text-align: center;
+      border: 1px solid #dbe5e7;
+      padding: 12px 2px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    nav b.hit {
+      border: 2px solid var(--tone);
+      color: var(--tone);
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input,
+    button {
+      border: 1px solid #c0cdd3;
+      background: white;
+      font: inherit;
+      padding: 10px 14px;
+      border-radius: 7px;
+    }
+    input {
+      flex: 1;
+      min-width: 60px;
+    }
+    button {
+      background: var(--tone);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    output {
+      color: var(--tone);
+      font-weight: 650;
+    }
+    footer {
+      font: 12px/1.6 monospace;
+      color: #4d626e;
+      overflow-wrap: anywhere;
+    }
+    #marker {
+      pointer-events: none;
+      display: none;
+      position: fixed;
+      border: 3px solid #ffab49;
+      box-shadow: 0 0 0 5px #ffbf5530;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+  </style>
+  <header>
+    <b>example.test &nbsp; / &nbsp; @@crew@@</b><span>Local rehearsal</span>
+  </header>
+  <main>
+    <small>@@ticket@@ &nbsp; / &nbsp; @@mode@@</small>
+    <h1>@@title@@</h1>
+    <b>@@role@@</b>
+    <p>@@goal@@</p>
+    <section>
+      <small>IMPACT PATH &nbsp; · &nbsp; SYNTHETIC</small>
+      <nav><b>@@app@@</b>→<b>@@next@@</b>→<b>@@end@@</b></nav>
+      <footer>@@repo@@ &nbsp; / &nbsp; @@focus@@</footer>
+    </section>
+    <label for="ref">Change reference</label>
+    <div class="line">
+      <input
+        id="ref"
+        autocomplete="off"
+        placeholder="Enter the ticket ID"
+      /><button id="review">Prepare review</button>
+    </div>
+    <output>Awaiting evidence</output>
+    <footer id="proof">No submissions, external calls or changes.</footer>
+  </main>
+  <i id="marker"></i>
+  <script>
+    const field = document.querySelector("input"),
+      marker = document.querySelector("#marker"),
+      proof = document.querySelector("#proof");
+    window.events = [];
+    for (const kind of ["click", "pointerdown", "pointerup", "input"])
+      document.addEventListener(
+        kind,
+        (e) => {
+          window.events.push([kind, e.target.id, e.isTrusted]);
+          if (kind === "pointerdown") {
+            marker.style.cssText =
+              "display:block;top:" + e.clientY + "px;left:" + e.clientX + "px";
+          }
+        },
+        true,
+      );
+    document.querySelector("button").onclick = () => {
+      document.querySelector("output").textContent =
+        field.value === "@@ticket@@"
+          ? field.value + "  ·  Pending human review"
+          : "Check the ticket ID";
+      const ok =
+        ["pointerdown", "pointerup", "click"].every((k) =>
+          events.some(([a, b, t]) => a === k && b === "review" && t),
+        ) && events.some(([a, b, t]) => a === "input" && b === "ref" && t);
+      proof.textContent = ok
+        ? "Trusted input + pointer events recorded. No submission."
+        : "Local preview only. No proof of trusted pointer and input.";
+    };
+  </script>
+</html>
